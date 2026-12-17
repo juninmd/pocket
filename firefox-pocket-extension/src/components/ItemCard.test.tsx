@@ -2,6 +2,9 @@ import React from 'react';
 import { render, screen, fireEvent, createEvent } from '@testing-library/react';
 import { ItemCard } from './ItemCard';
 import { ItemStatus, ItemType } from '../utils/types';
+import { navigateTo } from '../utils/navigation';
+
+jest.mock('../utils/navigation');
 
 describe('ItemCard', () => {
     const mockItem = {
@@ -24,22 +27,12 @@ describe('ItemCard', () => {
         onEdit: jest.fn()
     };
 
-    // Mock window.open and location
-    const originalLocation = window.location;
-    const mockLocation = { href: '' };
-
+    // Mock window.open (navigation goes through the mocked navigateTo)
     beforeAll(() => {
-        delete (window as any).location;
-        (window as any).location = mockLocation;
         window.open = jest.fn();
     });
 
-    afterAll(() => {
-        (window as any).location = originalLocation;
-    });
-
     beforeEach(() => {
-        mockLocation.href = '';
         jest.clearAllMocks();
     });
 
@@ -69,7 +62,7 @@ describe('ItemCard', () => {
     it('should navigate to reader if content exists', () => {
         render(<ItemCard {...props} item={{ ...mockItem, content: '<p>Content</p>' }} />);
         fireEvent.click(screen.getByText('Test Title'));
-        expect(mockLocation.href).toContain('reader.html?id=1');
+        expect(navigateTo).toHaveBeenCalledWith('reader.html?id=1');
     });
 
     it('should open url if no content', () => {

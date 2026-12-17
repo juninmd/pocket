@@ -1,6 +1,7 @@
 import React from 'react';
 import { Badge, Button, Card } from '@juninmd/sonido';
 import { SavedItem, ItemStatus } from '../utils/types';
+import { navigateTo } from '../utils/navigation';
 
 interface ItemCardProps {
     item: SavedItem;
@@ -20,7 +21,7 @@ export const ItemCard = React.memo(({ item, onToggleFavorite, onToggleArchive, o
 
     const handleCardClick = () => {
         if (hasContent) {
-            window.location.href = readerUrl;
+            navigateTo(readerUrl);
         } else {
             window.open(item.url, '_blank');
         }

@@ -12,6 +12,7 @@ import { ChatPanel } from '../components/AI/ChatPanel';
 import { KeyConcepts } from '../components/AI/KeyConcepts';
 import './index.css';
 import { htmlToText } from '../utils/htmlToText';
+import { navigateTo } from '../utils/navigation';
 
 const hostOf = (url: string) => {
   try { return new URL(url).hostname; } catch { return url; }
@@ -143,7 +144,7 @@ const Reader = () => {
         content: <p>Para usar o resumo com IA, você precisa configurar sua API Key do Gemini. Deseja ir para as configurações agora?</p>,
         type: 'default',
         onConfirm: () => {
-          window.location.href = "dashboard.html";
+          navigateTo("dashboard.html");
         },
         confirmText: 'Ir para Configurações'
       });
@@ -185,7 +186,7 @@ const Reader = () => {
               isOpen: true,
               title: 'Recurso de IA',
               content: <p>Configure sua API Key nas opções para usar o chat inteligente e a extração de conceitos.</p>,
-              onConfirm: () => window.location.href = "dashboard.html",
+              onConfirm: () => navigateTo("dashboard.html"),
               confirmText: "Configurar"
           });
           return;

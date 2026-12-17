@@ -16,14 +16,7 @@ describe('Reader Accessibility', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         // Mock URL search params
-        Object.defineProperty(window, 'location', {
-            value: {
-                search: '?id=1',
-                href: 'reader.html?id=1',
-                origin: 'http://localhost'
-            },
-            writable: true
-        });
+        window.history.replaceState({}, '', '/reader.html?id=1');
 
         // Default mocks
         (browser.storage.local.get as jest.Mock).mockResolvedValue({});

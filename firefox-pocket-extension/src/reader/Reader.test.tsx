@@ -4,10 +4,12 @@ import Reader from './Reader';
 import browser from 'webextension-polyfill';
 import { callGemini } from '../utils/aiService';
 import { getItem } from '../utils/storage';
+import { navigateTo } from '../utils/navigation';
 
 jest.mock('webextension-polyfill');
 jest.mock('../utils/aiService');
 jest.mock('../utils/storage');
+jest.mock('../utils/navigation');
 jest.mock('../components/ReadingProgressBar', () => ({ ReadingProgressBar: () => <div>ProgressBar</div> }));
 jest.mock('../components/TTSPlayer', () => ({ TTSPlayer: ({ text }: { text: string }) => <div data-testid="tts-player" data-text={text}>TTSPlayer</div> }));
 jest.mock('../components/AI/ChatPanel', () => ({ ChatPanel: () => <div>ChatPanel</div> }));
@@ -17,14 +19,7 @@ describe('Reader', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         // Mock URL search params
-        Object.defineProperty(window, 'location', {
-            value: {
-                search: '?id=1',
-                href: 'reader.html?id=1',
-                origin: 'http://localhost'
-            },
-            writable: true
-        });
+        window.history.replaceState({}, '', '/reader.html?id=1');
 
         // Default mocks
         (browser.storage.local.get as jest.Mock).mockResolvedValue({});
@@ -61,14 +56,7 @@ describe('Reader', () => {
     });
 
     it('should show error if no id', async () => {
-        Object.defineProperty(window, 'location', {
-            value: {
-                search: '',
-                href: 'reader.html',
-                origin: 'http://localhost'
-            },
-            writable: true
-        });
+        window.history.replaceState({}, '', '/reader.html');
 
         render(<Reader />);
 
@@ -219,17 +207,6 @@ describe('Reader', () => {
     it('should redirect to settings if no key for summarize', async () => {
         (getItem as jest.Mock).mockResolvedValue(mockItem);
 
-        const hrefSpy = jest.fn();
-        Object.defineProperty(window, 'location', {
-            value: {
-                search: '?id=1',
-                origin: 'http://localhost',
-                set href(val: string) { hrefSpy(val); },
-                get href() { return 'reader.html?id=1'; }
-            },
-            writable: true
-        });
-
         render(<Reader />);
         await waitFor(() => expect(screen.getByText('Test Article')).toBeInTheDocument());
 
@@ -237,22 +214,11 @@ describe('Reader', () => {
         expect(screen.getByText('Configuração Necessária')).toBeInTheDocument();
 
         fireEvent.click(screen.getByText('Ir para Configurações'));
-        expect(hrefSpy).toHaveBeenCalledWith('dashboard.html');
+        expect(navigateTo).toHaveBeenCalledWith('dashboard.html');
     });
 
     it('should redirect to settings if no key for sidebar', async () => {
         (getItem as jest.Mock).mockResolvedValue(mockItem);
-
-        const hrefSpy = jest.fn();
-        Object.defineProperty(window, 'location', {
-            value: {
-                search: '?id=1',
-                origin: 'http://localhost',
-                set href(val: string) { hrefSpy(val); },
-                get href() { return 'reader.html?id=1'; }
-            },
-            writable: true
-        });
 
         render(<Reader />);
         await waitFor(() => expect(screen.getByText('Test Article')).toBeInTheDocument());
@@ -261,7 +227,7 @@ describe('Reader', () => {
         expect(screen.getByText('Recurso de IA')).toBeInTheDocument();
 
         fireEvent.click(screen.getByText('Configurar'));
-        expect(hrefSpy).toHaveBeenCalledWith('dashboard.html');
+        expect(navigateTo).toHaveBeenCalledWith('dashboard.html');
     });
 
     it('should close modal', async () => {
