@@ -3,10 +3,10 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 import Dashboard from './Dashboard';
 import browser from 'webextension-polyfill';
 import { ItemStatus } from '../utils/types';
-import { getItem } from '../utils/storage';
+import { getItemsWithContent } from '../utils/itemsWithContent';
 
-jest.mock('../utils/storage', () => ({
-    getItem: jest.fn()
+jest.mock('../utils/itemsWithContent', () => ({
+    getItemsWithContent: jest.fn()
 }));
 
 jest.mock('webextension-polyfill', () => ({
@@ -358,7 +358,7 @@ describe('Dashboard', () => {
 
     it('should handle export JSON', async () => {
          (browser.runtime.sendMessage as jest.Mock).mockResolvedValue({ items: [mockItem] });
-         (getItem as jest.Mock).mockResolvedValue(mockItem);
+         (getItemsWithContent as jest.Mock).mockResolvedValue([mockItem]);
 
          const createObjectURLMock = jest.fn().mockReturnValue('blob:url');
          const revokeObjectURLMock = jest.fn();
@@ -377,7 +377,7 @@ describe('Dashboard', () => {
          await waitFor(() => expect(createObjectURLMock).toHaveBeenCalled());
          expect(clickSpy).toHaveBeenCalled();
          expect(removeSpy).toHaveBeenCalled();
-         expect(getItem).toHaveBeenCalledWith('1');
+         expect(getItemsWithContent).toHaveBeenCalledWith(['1']);
 
          clickSpy.mockRestore();
          removeSpy.mockRestore();
@@ -665,7 +665,7 @@ describe('Dashboard', () => {
 
     it('should handle export JSON error', async () => {
         (browser.runtime.sendMessage as jest.Mock).mockResolvedValue({ items: [mockItem] });
-        (getItem as jest.Mock).mockRejectedValue(new Error('Export JSON Fail'));
+        (getItemsWithContent as jest.Mock).mockRejectedValue(new Error('Export JSON Fail'));
 
         render(<Dashboard />);
         await waitFor(() => expect(screen.getByText('Test Item')).toBeInTheDocument());

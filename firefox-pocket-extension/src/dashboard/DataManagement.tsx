@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import browser from 'webextension-polyfill';
 import { Button, ProgressBar } from '@juninmd/sonido';
 import { SavedItem } from '../utils/types';
-import { getItem } from '../utils/storage';
+import { getItemsWithContent } from '../utils/itemsWithContent';
 import { OpenModal } from './useModal';
 import { OrganizePreview } from './OrganizePreview';
 
@@ -39,10 +39,10 @@ export const DataManagement = ({ items, apiKey, model, progress, onProgress, ope
     const handleExport = async () => {
         setIsDownloading(true);
         try {
-            const full = await Promise.all(items.map(async (item) => ({
-                ...((await getItem(item.id)) || item),
+            const full = (await getItemsWithContent(items.map(item => item.id))).map(item => ({
+                ...item,
                 folder: item.aiFolder || item.originalFolder || 'Uncategorized',
-            })));
+            }));
             downloadJson(full);
         } catch (e) {
             console.error(e);

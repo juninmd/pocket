@@ -8,7 +8,7 @@ Os dados ficam só no navegador (`browser.storage.local`), sem conta e sem servi
 ![Firefox](https://img.shields.io/badge/Firefox-WebExtension-ff7139)
 ![React](https://img.shields.io/badge/React-19-61dafb)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
-![Tests](https://img.shields.io/badge/tests-266%20passing-brightgreen)
+[![Validate](https://github.com/juninmd/pocket/actions/workflows/validate.yml/badge.svg?branch=master)](https://github.com/juninmd/pocket/actions/workflows/validate.yml)
 
 [Funcionalidades](#funcionalidades) · [Como funciona](#como-funciona) · [Começando](#começando) · [Segurança](#segurança) · [Limitações](#limitações-conhecidas) · [Contribuindo](#contribuindo)
 
@@ -53,12 +53,13 @@ flowchart LR
 
 ## Começando
 
-Requisitos: Node 20+ e pnpm (ou npm).
+Requisitos: Node 20+ e pnpm 10 (o `packageManager` do projeto fixa `pnpm@10.34.5`).
 
 ```bash
 cd firefox-pocket-extension
-pnpm install
-pnpm run build:prod
+pnpm install --frozen-lockfile   # instala exatamente as versões do pnpm-lock.yaml
+pnpm test                        # Jest com cobertura (297 testes)
+pnpm run build:prod              # gera dist/ pronto para o Firefox
 ```
 
 Para carregar no Firefox, abra `about:debugging` → *Este Firefox* → *Carregar extensão temporária…* e escolha `dist/manifest.json`.
@@ -80,8 +81,9 @@ Para rodar em um perfil de desenvolvimento: `pnpm run start:firefox`.
 | `pnpm run build` / `build:prod` | Compila para `dist/` |
 | `pnpm run watch` | Recompila ao salvar |
 | `pnpm test` | Jest com cobertura |
-| `pnpm run package` | Gera o `.zip` em `web-ext-artifacts/` |
-| `pnpm run start:firefox` | Abre o Firefox com a extensão |
+| `pnpm exec tsc -p tsconfig.build.json --noEmit` | Checagem de tipos do código de produção |
+| `pnpm run package` | Gera o `.zip` em `web-ext-artifacts/` (rode `build:prod` antes) |
+| `pnpm run start:firefox` | Abre o Firefox com a extensão a partir de `dist/` |
 
 ## Estrutura
 
@@ -94,14 +96,14 @@ firefox-pocket-extension/
     ├── popup/        popup da extensão
     ├── dashboard/    gerenciamento (views, hooks e modais)
     ├── reader/       leitor, TTS e chat com IA
-    ├── components/   ItemCard, Modal, TTSPlayer, ...
-    ├── utils/        storage, aiService, aiOrganizer, folderStructure
-    └── styles/       tema compartilhado (glassmorphism)
+    ├── components/   ItemCard, Modal, TTSPlayer, ReadingProgressBar e AI/
+    ├── utils/        storage, saveItems, itemsWithContent, aiService, aiOrganizer, folderStructure
+    └── styles/       tema compartilhado (glassmorphism) e ponte @juninmd/sonido
 ```
 
 ## Contribuindo
 
-Veja [CONTRIBUTING.md](CONTRIBUTING.md) e [AGENTS.md](AGENTS.md). Regras principais: **máx. 150 linhas por arquivo**, testes passando, e nenhum dado sensível no contexto. O roteiro está em [ROADMAP.md](ROADMAP.md).
+Veja [CONTRIBUTING.md](CONTRIBUTING.md) e [AGENTS.md](AGENTS.md). Regras principais: **máx. 150 linhas por arquivo**, testes passando, e nenhum dado sensível no contexto. O CI de `validate.yml` roda `pnpm exec jest --ci` e `pnpm run build:prod` em cada PR. O roteiro está em [ROADMAP.md](ROADMAP.md).
 
 ## Segurança
 
@@ -122,7 +124,7 @@ Veja [CONTRIBUTING.md](CONTRIBUTING.md) e [AGENTS.md](AGENTS.md). Regras princip
 
 ## Stack
 
-React 19, TypeScript, Webpack 5, Framer Motion, `@mozilla/readability`, DOMPurify, `webextension-polyfill` e Google Gemini API.
+React 19, TypeScript, Webpack 5, `@juninmd/sonido`, Framer Motion, `@mozilla/readability`, DOMPurify, `webextension-polyfill` e Google Gemini API.
 
 ## Licença
 
