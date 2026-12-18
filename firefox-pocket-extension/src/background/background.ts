@@ -5,6 +5,14 @@ import { saveItems } from '../utils/saveItems';
 import { mergeOrganization } from '../utils/mergeOrganization';
 import { organizeWithAI, importBookmarks, exportToFirefox, organizeAndExportToFirefox } from '../utils/aiOrganizer';
 
+const faviconUrl = (url: string): string | undefined => {
+  try {
+    return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=32`;
+  } catch {
+    return undefined;
+  }
+};
+
 /**
  * Resizes an image data URL to a maximum width of 320px.
  * Used for creating thumbnails of saved pages.
@@ -62,21 +70,22 @@ export const handleMessage = async (msg: any, sender: browser.Runtime.MessageSen
       // Re-saving a known URL must hand back the stored id, or later updateLink calls miss it.
       const known = (await getSavedItems()).find(i => i.url === url);
       const newItem: SavedItem = {
+        ...known,
         id: known?.id ?? generateId(),
         url: url,
-        title: title || url,
-        excerpt: description,
-        imageUrl: imageUrl,
-        siteName: siteName,
-        author: author,
+        title: title || known?.title || url,
+        excerpt: description ?? known?.excerpt,
+        imageUrl: imageUrl ?? known?.imageUrl,
+        siteName: siteName ?? known?.siteName,
+        author: author ?? known?.author,
         content: content,
-        favicon: favicon || `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=32`,
-        status: ItemStatus.Unread,
-        isFavorite: false,
-        type: ItemType.Article,
-        tags: [],
-        savedAt: new Date().toISOString(),
-        estimatedReadTime: estimatedReadTime || 5
+        favicon: favicon || known?.favicon || faviconUrl(url),
+        status: known?.status ?? ItemStatus.Unread,
+        isFavorite: known?.isFavorite ?? false,
+        type: known?.type ?? ItemType.Article,
+        tags: known?.tags ?? [],
+        savedAt: known?.savedAt ?? new Date().toISOString(),
+        estimatedReadTime: estimatedReadTime || known?.estimatedReadTime || 5
       };
 
       if (!imageUrl) {

@@ -328,6 +328,25 @@ describe('Reader', () => {
         expect(browser.storage.local.set).toHaveBeenCalledWith(expect.objectContaining({ fontFamily: 'sans' }));
     });
 
+    it('does not overwrite stored appearance with defaults before loading', async () => {
+        (getItem as jest.Mock).mockResolvedValue(mockItem);
+        let resolveAppearance: (value: unknown) => void = () => {};
+        const appearance = new Promise(resolve => { resolveAppearance = resolve; });
+        (browser.storage.local.get as jest.Mock).mockImplementation((keys: unknown) => {
+            if (Array.isArray(keys) && keys.includes('theme')) return appearance;
+            return Promise.resolve({});
+        });
+
+        render(<Reader />);
+        await waitFor(() => expect(screen.getByText('Test Article')).toBeInTheDocument());
+        expect(browser.storage.local.set).not.toHaveBeenCalled();
+
+        resolveAppearance({ theme: 'light', fontSize: 24, fontFamily: 'sans' });
+        await waitFor(() => expect(document.body.classList.contains('theme-light')).toBe(true));
+        expect(browser.storage.local.set).not.toHaveBeenCalledWith({ theme: 'dark', fontSize: 19, fontFamily: 'serif' });
+        expect(browser.storage.local.set).toHaveBeenCalledWith({ theme: 'light', fontSize: 24, fontFamily: 'sans' });
+    });
+
     it('should handle font size bounds', async () => {
         (getItem as jest.Mock).mockResolvedValue(mockItem);
         (browser.storage.local.get as jest.Mock).mockResolvedValue({ fontSize: 32 }); // Max

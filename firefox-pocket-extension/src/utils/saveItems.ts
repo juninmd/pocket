@@ -1,6 +1,7 @@
 import browser from 'webextension-polyfill';
 import { SavedItem } from './types';
 import { getSavedItems } from './storage';
+import { mergeResavedItem } from './resave';
 
 /**
  * Bulk version of saveItem: same rules (a known URL keeps its stored id, content goes to
@@ -20,7 +21,7 @@ export const saveItems = async (incoming: SavedItem[]): Promise<void> => {
     const id = existing ? existing.id : item.id;
     if (content) contents[`content_${id}`] = content;
     if (existing) {
-      Object.assign(existing, metadata, { id, content: undefined });
+      Object.assign(existing, mergeResavedItem(existing, item, id));
     } else {
       const fresh = { ...metadata, content: undefined } as SavedItem;
       added.unshift(fresh);

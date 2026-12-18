@@ -78,6 +78,49 @@ describe('storage utils', () => {
       });
     });
 
+    it('keeps user curation and existing fields when the URL is saved again', async () => {
+      const stored: SavedItem = {
+        ...mockItem,
+        id: 'old-id',
+        content: undefined,
+        isFavorite: true,
+        tags: ['keep'],
+        status: ItemStatus.Archived,
+        savedAt: '2023-01-01T00:00:00.000Z',
+        readAt: '2023-02-01T00:00:00.000Z',
+        excerpt: 'Old excerpt',
+        aiFolder: 'Tech',
+        aiTags: ['ai'],
+      };
+      (browser.storage.local.get as jest.Mock).mockResolvedValue({ savedItems: [stored] });
+
+      await saveItem({
+        ...mockItem,
+        id: 'new-id',
+        title: 'Fresh title',
+        excerpt: undefined,
+        isFavorite: false,
+        tags: [],
+        status: ItemStatus.Unread,
+        savedAt: '2026-01-01T00:00:00.000Z',
+      });
+
+      expect(browser.storage.local.set).toHaveBeenCalledWith({
+        savedItems: [expect.objectContaining({
+          id: 'old-id',
+          title: 'Fresh title',
+          excerpt: 'Old excerpt',
+          isFavorite: true,
+          tags: ['keep'],
+          status: ItemStatus.Archived,
+          savedAt: '2023-01-01T00:00:00.000Z',
+          readAt: '2023-02-01T00:00:00.000Z',
+          aiFolder: 'Tech',
+          aiTags: ['ai'],
+        })],
+      });
+    });
+
     it('should add a new item to the list without content and save content separately', async () => {
       (browser.storage.local.get as jest.Mock).mockResolvedValue({ savedItems: [] });
 
