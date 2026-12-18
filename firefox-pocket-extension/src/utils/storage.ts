@@ -1,5 +1,6 @@
 import browser from 'webextension-polyfill';
 import { SavedItem, ItemStatus, ItemType } from './types';
+import { mergeResavedItem } from './resave';
 
 /**
  * Retrieves all saved items metadata from local storage.
@@ -64,10 +65,8 @@ export const saveItem = async (item: SavedItem): Promise<void> => {
   }
 
   if (existingIndex >= 0) {
-    // Update existing
-    // We merge metadata but explicitly remove content from the stored object in the list
-    const existing = items[existingIndex];
-    items[existingIndex] = { ...existing, ...metadata, id, content: undefined };
+    // Update existing while keeping curation and stored id.
+    items[existingIndex] = mergeResavedItem(items[existingIndex], item, id);
   } else {
     // Add to top
     // Ensure content is undefined in the list

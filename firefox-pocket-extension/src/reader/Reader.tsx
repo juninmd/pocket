@@ -36,6 +36,7 @@ const Reader = () => {
   const [fontSize, setFontSize] = useState(19);
   const [fontFamily, setFontFamily] = useState<'serif' | 'sans'>('serif');
   const [showSettings, setShowSettings] = useState(false);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
 
   const [modal, setModal] = useState<{
     isOpen: boolean;
@@ -89,6 +90,7 @@ const Reader = () => {
       if (res.theme) setTheme(res.theme as any);
       if (res.fontSize) setFontSize(res.fontSize as number);
       if (res.fontFamily) setFontFamily(res.fontFamily as any);
+      setSettingsLoaded(true);
     });
   }, []);
 
@@ -102,9 +104,9 @@ const Reader = () => {
       ? '"Charter", "Bitstream Charter", "Sitka Text", Cambria, serif'
       : '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
-    // Save settings (debounced by nature of React updates usually, but direct set is fine here)
-    browser.storage.local.set({ theme, fontSize, fontFamily });
-  }, [theme, fontSize, fontFamily]);
+    // Only persist after stored values load, otherwise mount defaults overwrite the user's settings.
+    if (settingsLoaded) browser.storage.local.set({ theme, fontSize, fontFamily });
+  }, [theme, fontSize, fontFamily, settingsLoaded]);
 
   useEffect(() => {
       if (showSidebar) {

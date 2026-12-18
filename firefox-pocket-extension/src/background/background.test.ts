@@ -164,6 +164,36 @@ describe('background script', () => {
             expect(storage.saveItem).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
         });
 
+        it('saveLink keeps favorite, archive status and tags when the URL is saved again', async () => {
+            const saved = {
+                ...mockItem,
+                title: 'Old title',
+                isFavorite: true,
+                tags: ['keep'],
+                status: ItemStatus.Archived,
+                savedAt: '2023-01-01T00:00:00.000Z',
+                excerpt: 'Old excerpt',
+            };
+            (storage.saveItem as jest.Mock).mockResolvedValue(undefined);
+            (storage.getSavedItems as jest.Mock).mockResolvedValue([saved]);
+            (browser.tabs.query as jest.Mock).mockResolvedValue([]);
+
+            const result = await handleMessage({
+                action: 'saveLink',
+                payload: { url: 'http://test.com', title: 'New title' }
+            }, {} as any);
+
+            expect(result.item).toEqual(expect.objectContaining({
+                id: '1',
+                title: 'New title',
+                excerpt: 'Old excerpt',
+                isFavorite: true,
+                tags: ['keep'],
+                status: ItemStatus.Archived,
+                savedAt: '2023-01-01T00:00:00.000Z',
+            }));
+        });
+
         it('saveLink should fallback to url for title', async () => {
             const payload = { url: 'http://test.com' }; // No title
             (storage.saveItem as jest.Mock).mockResolvedValue(undefined);

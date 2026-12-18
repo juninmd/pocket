@@ -52,6 +52,23 @@ describe('saveItems', () => {
     expect(browser.storage.local.set).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps user curation when an imported URL is already saved', async () => {
+    const store = useMemoryStorage({
+      savedItems: [item('old', 'https://a.com', { isFavorite: true, tags: ['keep'], status: ItemStatus.Archived })],
+    });
+    await saveItems([item('n2', 'https://a.com', { title: 'A again', tags: [] })]);
+
+    expect(store.savedItems).toEqual([
+      expect.objectContaining({
+        id: 'old',
+        title: 'A again',
+        isFavorite: true,
+        tags: ['keep'],
+        status: ItemStatus.Archived,
+      }),
+    ]);
+  });
+
   it('does nothing for an empty batch', async () => {
     useMemoryStorage(initial);
     await saveItems([]);
