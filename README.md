@@ -53,7 +53,7 @@ flowchart LR
 
 ## Começando
 
-Requisitos: Node 20+ e pnpm 10 (o `packageManager` do projeto fixa `pnpm@10.34.5`).
+Requisitos: Node 24+ e pnpm 10 (o `packageManager` do projeto fixa `pnpm@10.34.5`).
 
 ```bash
 cd firefox-pocket-extension
