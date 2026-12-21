@@ -7,7 +7,7 @@ Pocket: a privacy-focused "read later" extension for Firefox (WebExtension, Reac
 ## Stack
 - Firefox only (Gecko). Extension APIs go through `webextension-polyfill`
 - React 19, TypeScript (strict), Webpack 5, Jest with jsdom, Framer Motion, Tailwind-style utility classes in `index.css`, `clsx`
-- pnpm 10.34.5 (`packageManager`), lockfile `pnpm-lock.yaml`. CI uses Node 20
+- pnpm 10.34.5 (`packageManager`), lockfile `pnpm-lock.yaml`. CI uses Node 24
 
 ## Commands
 Run inside `firefox-pocket-extension/`:

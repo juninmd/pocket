@@ -22,7 +22,7 @@ jobs:
           package_json_file: firefox-pocket-extension/package.json
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
           cache-dependency-path: firefox-pocket-extension/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
