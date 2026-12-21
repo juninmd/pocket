@@ -10,7 +10,7 @@ Os dados ficam só no navegador (`browser.storage.local`), sem conta e sem servi
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 [![Validate](https://github.com/juninmd/pocket/actions/workflows/validate.yml/badge.svg?branch=master)](https://github.com/juninmd/pocket/actions/workflows/validate.yml)
 
-[Funcionalidades](#funcionalidades) · [Como funciona](#como-funciona) · [Começando](#começando) · [Segurança](#segurança) · [Limitações](#limitações-conhecidas) · [Contribuindo](#contribuindo)
+[Funcionalidades](#funcionalidades) · [Como funciona](#como-funciona) · [Começando](#começando) · [Segurança](#segurança) · [CI e guardrails](#ci-e-guardrails) · [Limitações](#limitações-conhecidas) · [Contribuindo](#contribuindo)
 
 <br/>
 
@@ -58,7 +58,7 @@ Requisitos: Node 24+ e pnpm 10 (o `packageManager` do projeto fixa `pnpm@10.34.5
 ```bash
 cd firefox-pocket-extension
 pnpm install --frozen-lockfile   # instala exatamente as versões do pnpm-lock.yaml
-pnpm test                        # Jest com cobertura (297 testes)
+pnpm test                        # Jest com cobertura (303 testes)
 pnpm run build:prod              # gera dist/ pronto para o Firefox
 ```
 
@@ -103,7 +103,7 @@ firefox-pocket-extension/
 
 ## Contribuindo
 
-Veja [CONTRIBUTING.md](CONTRIBUTING.md) e [AGENTS.md](AGENTS.md). Regras principais: **máx. 150 linhas por arquivo**, testes passando, e nenhum dado sensível no contexto. O CI de `validate.yml` roda `pnpm exec jest --ci` e `pnpm run build:prod` em cada PR. O roteiro está em [ROADMAP.md](ROADMAP.md).
+Veja [CONTRIBUTING.md](CONTRIBUTING.md) e [AGENTS.md](AGENTS.md). Regras principais: **máx. 150 linhas por arquivo**, testes passando, e nenhum dado sensível no contexto. O roteiro está em [ROADMAP.md](ROADMAP.md).
 
 ## Segurança
 
@@ -113,6 +113,21 @@ Veja [CONTRIBUTING.md](CONTRIBUTING.md) e [AGENTS.md](AGENTS.md). Regras princip
 | Rede | a API do Gemini (`generativelanguage.googleapis.com`) recebe dados só nas ações de IA, e a chave vai no cabeçalho `x-goog-api-key` dessa chamada, nunca na URL. Favicons são buscados em `www.google.com/s2/favicons` |
 | Conteúdo | o HTML salvo passa por DOMPurify antes de ser exibido no leitor e no chat |
 | Permissões | o content script roda em todas as páginas (`<all_urls>`) para extrair o texto do artigo |
+
+## CI e guardrails
+
+Os workflows em `.github/workflows/` seguem o padrão do `juninmd/base-actions@main`: reusables internos via `@main`, actions de terceiros fixadas por SHA de 40 caracteres, `permissions: contents: read`, `timeout-minutes`, `concurrency` e sem cron próprio (a automação central cobre a frota).
+
+| Workflow | Gatilho | Guardrail |
+|---|---|---|
+| `validate.yml` | `pull_request`, `push` em `main`/`master` | Node 24 + pnpm; `jest --ci` e `build:prod` |
+| `central-validate.yml` | `pull_request` | `reusable-validate.yml@main` (validação central de PR) |
+| `security.yml` | `push` em `main`/`master` | `reusable-security-scan.yml@main` (segredos no histórico) |
+| `sast.yml` | `push` em `main`/`master`, `workflow_dispatch` | `reusable-sast.yml@main` em modo relatório (`fail-semgrep: false`) |
+| `comments-scan.yml` | `issue_comment`, `issues`, `pull_request_review`, `pull_request_review_comment`, `workflow_dispatch` | `reusable-comments-scan.yml@main` com leitura de issues/PRs |
+| `release-drafter.yml` | `push` e `pull_request` | `release-drafter` fixado por SHA |
+
+Evidências de conformidade ficam em `docs/evidence/`; os prints reais da UI ficam em `docs/screenshots/`.
 
 ## Limitações conhecidas
 
