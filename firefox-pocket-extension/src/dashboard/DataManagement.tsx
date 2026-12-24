@@ -58,7 +58,8 @@ export const DataManagement = ({ items, apiKey, model, progress, onProgress, ope
         try {
             const res = await send('importBookmarks');
             if (res.success) {
-                openModal('Sucesso', `✅ ${res.count} favoritos importados com sucesso!`, 'success');
+                const ignored = res.skipped ? ` ${res.skipped} ${res.skipped === 1 ? 'entrada ignorada por não ser página' : 'entradas ignoradas por não serem páginas'} da web.` : '';
+                openModal('Sucesso', `✅ ${res.count} favoritos importados com sucesso!${ignored}`, 'success');
                 reload();
             }
         } catch (e) {

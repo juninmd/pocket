@@ -135,7 +135,7 @@ export const handleMessage = async (msg: any, sender: browser.Runtime.MessageSen
       return { success: true };
     }
     case 'importBookmarks': {
-      const bookmarks = await importBookmarks();
+      const { items: bookmarks, skipped } = await importBookmarks();
       const BATCH_SIZE = 100;
       let processed = 0;
       const total = bookmarks.length;
@@ -156,7 +156,7 @@ export const handleMessage = async (msg: any, sender: browser.Runtime.MessageSen
       }
 
       browser.runtime.sendMessage({ action: 'itemsUpdated' }).catch(() => { });
-      return { success: true, count: bookmarks.length };
+      return { success: true, count: bookmarks.length, skipped };
     }
     case 'organizeWithAI': { // Legacy/Direct action
       const { apiKey, model } = message.payload;

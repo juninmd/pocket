@@ -55,12 +55,27 @@ describe('aiOrganizer', () => {
             ];
             (browser.bookmarks.getTree as jest.Mock).mockResolvedValue(mockTree);
 
-            const result = await importBookmarks();
+            const { items: result, skipped } = await importBookmarks();
+            expect(skipped).toBe(0);
             expect(result).toHaveLength(2);
             expect(result[0].url).toBe('https://1.com');
             expect(result[0].originalFolder).toBe('Folder');
             expect(result[1].url).toBe('https://2.com');
             expect(result[1].originalFolder).toBe('Folder > SubFolder');
+        });
+
+        it('leaves out entries that are not web pages', async () => {
+            (browser.bookmarks.getTree as jest.Mock).mockResolvedValue([{ title: 'Barra', children: [
+                { title: 'Page', url: 'https://1.com' },
+                { title: '', url: 'data:', type: 'separator' },
+                { title: 'Recentes', url: 'place:sort=8&maxResults=10' },
+                { title: 'Bookmarklet', url: 'javascript:void(0)' },
+                { title: 'Config', url: 'about:config' },
+                { title: 'Broken', url: 'not a url' },
+            ] }]);
+            const { items, skipped } = await importBookmarks();
+            expect(items.map(i => i.url)).toEqual(['https://1.com']);
+            expect(skipped).toBe(5);
         });
     });
 
