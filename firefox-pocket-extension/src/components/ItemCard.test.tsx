@@ -71,15 +71,23 @@ describe('ItemCard', () => {
         expect(window.open).toHaveBeenCalledWith('http://example.com', '_blank');
     });
 
-    it('should handle favicon error', () => {
-        const { container } = render(<ItemCard {...props} />);
-        const favicon = container.querySelector('img[src*="google.com"]');
-        if (favicon) {
-            fireEvent.error(favicon);
-            expect(favicon).toHaveStyle('display: none');
-        } else {
-            throw new Error('Favicon not found');
-        }
+    it('shows the initial, and asks nobody for an icon, when the site gave none', () => {
+        const { container } = render(<ItemCard {...props} item={{ ...mockItem, favicon: undefined, siteName: 'www.example.com' }} />);
+        expect(container.querySelector('img')).toBeNull();
+        expect(container.querySelector('.card-favicon-initial')).toHaveTextContent('E');
+    });
+
+    it('ignores the Google icon address stored by older versions', () => {
+        const favicon = 'https://www.google.com/s2/favicons?domain=example.com&sz=32';
+        const { container } = render(<ItemCard {...props} item={{ ...mockItem, favicon }} />);
+        expect(container.querySelector('img')).toBeNull();
+    });
+
+    it('falls back to the initial when the site icon does not load', () => {
+        const { container } = render(<ItemCard {...props} item={{ ...mockItem, favicon: 'https://example.com/favicon.ico', siteName: 'Example' }} />);
+        fireEvent.error(container.querySelector('img')!);
+        expect(container.querySelector('img')).toBeNull();
+        expect(container.querySelector('.card-favicon-initial')).toHaveTextContent('E');
     });
 
     it('should render aiTags', () => {

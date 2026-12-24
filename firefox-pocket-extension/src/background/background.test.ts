@@ -216,6 +216,11 @@ describe('background script', () => {
             await new Promise(resolve => setTimeout(resolve, 0));
         });
 
+        it('saveLink never builds an icon address on a third party service', async () => {
+            const result = await handleMessage({ action: 'saveLink', payload: { url: 'https://example.com/a', imageUrl: 'x' } }, {} as any);
+            expect(result.item.favicon).toBeUndefined();
+        });
+
         it('getLinks should return items', async () => {
             (storage.getSavedItems as jest.Mock).mockResolvedValue([mockItem]);
             const result = await handleMessage({ action: 'getLinks' }, {} as any);

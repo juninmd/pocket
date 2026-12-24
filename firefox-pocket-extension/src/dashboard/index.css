@@ -211,6 +211,10 @@ body {
 /* Actions */
 .card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .card-favicon { width: 16px; height: 16px; border-radius: 2px; }
+.card-favicon-initial {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 10px; font-weight: 700; line-height: 1;
+}
 .card-offline { color: #4cc38a; }
 
 .card-actions {

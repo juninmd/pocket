@@ -2,6 +2,7 @@ import React from 'react';
 import { Badge, Button, Card } from '@juninmd/sonido';
 import { SavedItem, ItemStatus } from '../utils/types';
 import { navigateTo } from '../utils/navigation';
+import { SiteIcon } from './SiteIcon';
 
 interface ItemCardProps {
     item: SavedItem;
@@ -46,13 +47,7 @@ export const ItemCard = React.memo(({ item, onToggleFavorite, onToggleArchive, o
                         {item.title}
                     </a>
                     <div className="card-meta">
-                        <img
-                            className="card-favicon"
-                            src={item.favicon || `https://www.google.com/s2/favicons?domain=${hostOf(item.url)}&sz=16`}
-                            alt=""
-                            loading="lazy"
-                            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                        />
+                        <SiteIcon favicon={item.favicon} name={item.siteName || hostOf(item.url)} />
                         <span>{item.siteName || hostOf(item.url)}</span>
                         <span>• {item.estimatedReadTime || 5} min</span>
                         {item.content && <span className="card-offline" role="img" aria-label="Versão backup disponível" title="Versão backup disponível">📖</span>}
