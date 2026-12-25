@@ -28,6 +28,10 @@ Os dados ficam só no navegador (`browser.storage.local`), sem conta e sem servi
 - **Importar e exportar**: favoritos do Firefox, JSON e exportação de volta para o Firefox.
 - **Privacidade**: sem conta e sem servidor. A chave do Gemini fica só no seu navegador.
 
+| Leitor | Popup |
+|---|---|
+| <img src="docs/screenshots/reader.png" alt="Leitor com um artigo de exemplo e os botões Aa, Favorito, Arquivar, Resumir e Chat"> | <img src="docs/screenshots/popup.png" alt="Popup com os botões Salvar Esta Página e Abrir Minha Lista" width="260"> |
+
 | Coleções | Configurações |
 |---|---|
 | ![Tela Coleções do dashboard](docs/screenshots/collections.png) | ![Tela Configurações do dashboard](docs/screenshots/settings.png) |
@@ -58,7 +62,7 @@ Requisitos: Node 24+ e pnpm 10 (o `packageManager` do projeto fixa `pnpm@10.34.5
 ```bash
 cd firefox-pocket-extension
 pnpm install --frozen-lockfile   # instala exatamente as versões do pnpm-lock.yaml
-pnpm test                        # Jest com cobertura (303 testes)
+pnpm test                        # Jest com cobertura
 pnpm run build:prod              # gera dist/ pronto para o Firefox
 ```
 
