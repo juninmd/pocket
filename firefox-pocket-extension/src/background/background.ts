@@ -3,11 +3,8 @@ import { SavedItem, ItemStatus, ItemType, Message } from '../utils/types';
 import { getSavedItems, saveItem, updateItem, deleteItem, generateId, getItem } from '../utils/storage';
 import { saveItems } from '../utils/saveItems';
 import { mergeOrganization } from '../utils/mergeOrganization';
-<<<<<<< HEAD
 import { withStorageLock } from '../utils/storageLock';
-=======
 import { getListItems } from '../utils/listItems';
->>>>>>> origin/fix/open-saved-articles-in-reader
 import { organizeWithAI, importBookmarks, exportToFirefox, organizeAndExportToFirefox } from '../utils/aiOrganizer';
 
 const faviconUrl = (url: string): string | undefined => {
