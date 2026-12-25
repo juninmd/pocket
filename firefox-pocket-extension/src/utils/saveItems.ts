@@ -22,9 +22,9 @@ export const saveItems = (incoming: SavedItem[]): Promise<void> => withStorageLo
     const id = existing ? existing.id : item.id;
     if (content) contents[`content_${id}`] = content;
     if (existing) {
-      Object.assign(existing, mergeResavedItem(existing, item, id));
+      Object.assign(existing, mergeResavedItem(existing, item, id), content ? { hasContent: true } : {});
     } else {
-      const fresh = { ...metadata, content: undefined } as SavedItem;
+      const fresh = { ...metadata, content: undefined, hasContent: !!content } as SavedItem;
       added.unshift(fresh);
       byUrl.set(item.url, fresh);
     }

@@ -65,6 +65,12 @@ describe('ItemCard', () => {
         expect(navigateTo).toHaveBeenCalledWith('reader.html?id=1');
     });
 
+    it('opens the reader when the list only says that content exists', () => {
+        render(<ItemCard {...props} item={{ ...mockItem, content: undefined, hasContent: true }} />);
+        expect(screen.getByLabelText('Versão backup disponível')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: mockItem.title })).toHaveAttribute('href', `reader.html?id=${mockItem.id}`);
+    });
+
     it('should open url if no content', () => {
         render(<ItemCard {...props} />);
         fireEvent.click(screen.getByText('Test Title'));

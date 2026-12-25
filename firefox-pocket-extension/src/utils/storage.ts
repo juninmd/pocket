@@ -68,10 +68,11 @@ export const saveItem = (item: SavedItem): Promise<void> => withStorageLock(asyn
   if (existingIndex >= 0) {
     // Update existing while keeping curation and stored id.
     items[existingIndex] = mergeResavedItem(items[existingIndex], item, id);
+    if (content) items[existingIndex].hasContent = true;
   } else {
     // Add to top
     // Ensure content is undefined in the list
-    items.unshift({ ...metadata, content: undefined } as SavedItem);
+    items.unshift({ ...metadata, content: undefined, hasContent: !!content } as SavedItem);
   }
   await browser.storage.local.set({ savedItems: items });
 });
@@ -105,6 +106,7 @@ export const updateItem = (id: string, updates: Partial<SavedItem>): Promise<Sav
     // Remove content from metadata object
     const newItemMetadata = { ...items[index], ...metadataUpdates };
     delete newItemMetadata.content;
+    if (content !== undefined || items[index].content) newItemMetadata.hasContent = !!(content ?? items[index].content);
 
     items[index] = newItemMetadata;
     await browser.storage.local.set({ savedItems: items });

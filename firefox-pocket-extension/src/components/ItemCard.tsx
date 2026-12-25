@@ -17,7 +17,7 @@ const hostOf = (url: string) => {
 
 export const ItemCard = React.memo(({ item, onToggleFavorite, onToggleArchive, onDelete, onEdit }: ItemCardProps) => {
     const readerUrl = `reader.html?id=${item.id}`;
-    const hasContent = !!item.content;
+    const hasContent = item.hasContent ?? !!item.content;
 
     const handleCardClick = () => {
         if (hasContent) {
@@ -55,7 +55,7 @@ export const ItemCard = React.memo(({ item, onToggleFavorite, onToggleArchive, o
                         />
                         <span>{item.siteName || hostOf(item.url)}</span>
                         <span>• {item.estimatedReadTime || 5} min</span>
-                        {item.content && <span className="card-offline" role="img" aria-label="Versão backup disponível" title="Versão backup disponível">📖</span>}
+                        {hasContent && <span className="card-offline" role="img" aria-label="Versão backup disponível" title="Versão backup disponível">📖</span>}
                     </div>
                     {item.excerpt && (
                         <div className="card-excerpt">

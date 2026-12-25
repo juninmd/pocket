@@ -27,6 +27,7 @@ export interface SavedItem {
   siteName?: string;
   author?: string;
   content?: string; // HTML content of the article
+  hasContent?: boolean; // Whether content_<id> exists; lists carry this flag instead of the content
   snapshotUrl?: string; // Data URI of the screenshot
   originalFolder?: string; // Folder path if imported from bookmarks
   aiFolder?: string; // Suggested folder by AI
