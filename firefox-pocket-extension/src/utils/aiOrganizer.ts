@@ -1,7 +1,7 @@
+import { applyFolders } from './mergeOrganization';
 import browser from 'webextension-polyfill';
 import { SavedItem, ItemStatus, ItemType } from './types';
 import { generateId } from './storage';
-import { applyFolders } from './mergeOrganization';
 import { callGeminiWithTools, Tool } from './aiService';
 
 // Maximum items to batch for AI analysis
