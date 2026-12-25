@@ -1,6 +1,7 @@
 import browser from 'webextension-polyfill';
 import { SavedItem, ItemStatus, ItemType } from './types';
 import { generateId } from './storage';
+import { applyFolders } from './mergeOrganization';
 import { callGeminiWithTools, Tool } from './aiService';
 
 // Maximum items to batch for AI analysis
@@ -190,7 +191,8 @@ export const organizeAndExportToFirefox = async (
         const result = await exportToFirefoxWithStats(organizedItems);
 
         // Step 3: Save organized items back to storage
-        await browser.storage.local.set({ savedItems: organizedItems });
+        // Only folders and tags, in the write queue: the list may have changed while the AI was answering
+        await applyFolders(organizedItems);
 
         return {
             success: true,

@@ -13,6 +13,7 @@ jest.mock('webextension-polyfill', () => ({
     },
     storage: {
         local: {
+            get: jest.fn(),
             set: jest.fn(),
         }
     },
@@ -239,12 +240,17 @@ describe('aiOrganizer', () => {
                 .mockResolvedValueOnce(subFolder) // Tech
                 .mockResolvedValueOnce({ id: 'bm_id' }); // Bookmark
 
+            // Saved while the AI was answering: it must survive the write at the end.
+            const late = { ...mockItem, id: '2', url: 'https://example.com/late' };
+            (browser.storage.local.get as jest.Mock).mockResolvedValue({ savedItems: [late, ...items] });
+
             const result = await organizeAndExportToFirefox(items, 'key');
 
             expect(result.success).toBe(true);
             expect(result.itemsOrganized).toBe(1);
             expect(result.foldersCreated).toBe(1);
-            expect(browser.storage.local.set).toHaveBeenCalled();
+            const [{ savedItems }] = (browser.storage.local.set as jest.Mock).mock.calls[0];
+            expect(savedItems.map((i: SavedItem) => [i.id, i.aiFolder])).toEqual([['2', undefined], ['1', 'Tech']]);
         });
 
         it('should handle errors', async () => {
