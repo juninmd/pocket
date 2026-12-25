@@ -1,4 +1,4 @@
-export type GeminiModel = 'gemini-1.5-flash' | 'gemini-2.5-flash' | 'gemini-2.5-pro' | 'gemini-1.5-pro';
+import { getSelectedModel } from './geminiModels';
 
 export interface GeminiMessage {
     role: 'user' | 'model';
@@ -44,13 +44,19 @@ interface GeminiConfig {
 const geminiUrl = (model: string) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 const geminiHeaders = (apiKey: string) => ({ 'Content-Type': 'application/json', 'x-goog-api-key': apiKey });
 
+const geminiError = (error: { code?: number; message?: string }, model: string) =>
+    new Error(error.code === 404
+        ? `O modelo ${model} não está disponível para a sua chave. Escolha outro em Configurações.`
+        : error.message || "Erro na API do Gemini");
+
 export const callGemini = async (
     apiKey: string,
     prompt: string,
-    model: GeminiModel = 'gemini-1.5-flash',
+    model?: string,
     config: GeminiConfig = {}
 ): Promise<string> => {
-    const url = geminiUrl(model);
+    const chosen = model ?? await getSelectedModel();
+    const url = geminiUrl(chosen);
 
     const body: any = {
         contents: [{ parts: [{ text: prompt }] }]
@@ -73,7 +79,7 @@ export const callGemini = async (
 
     if (data.error) {
         console.error("Gemini API Error Details:", JSON.stringify(data.error, null, 2));
-        throw new Error(data.error.message || "Erro na API do Gemini");
+        throw geminiError(data.error, chosen);
     }
 
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -87,10 +93,11 @@ export const callGemini = async (
 export const callGeminiChat = async (
     apiKey: string,
     history: GeminiMessage[],
-    model: GeminiModel = 'gemini-1.5-flash',
+    model?: string,
     config: GeminiConfig = {}
 ): Promise<string> => {
-    const url = geminiUrl(model);
+    const chosen = model ?? await getSelectedModel();
+    const url = geminiUrl(chosen);
 
     const body: any = {
         contents: history
@@ -113,7 +120,7 @@ export const callGeminiChat = async (
 
     if (data.error) {
         console.error("Gemini API Error (Chat):", JSON.stringify(data.error, null, 2));
-        throw new Error(data.error.message || "Erro na API do Gemini");
+        throw geminiError(data.error, chosen);
     }
 
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -127,10 +134,11 @@ export const callGeminiChat = async (
 export const callGeminiWithTools = async (
     apiKey: string,
     prompt: string,
-    model: GeminiModel = 'gemini-1.5-flash',
+    model?: string,
     config: GeminiConfig = {}
 ): Promise<GeminiResponse> => {
-    const url = geminiUrl(model);
+    const chosen = model ?? await getSelectedModel();
+    const url = geminiUrl(chosen);
 
     const body: any = {
         contents: [{ parts: [{ text: prompt }] }]
@@ -161,12 +169,12 @@ export const callGeminiWithTools = async (
 
     if (data.error) {
         console.error("Gemini API Error (with tools):", JSON.stringify(data.error, null, 2));
-        throw new Error(data.error.message || "Erro na API do Gemini");
+        throw geminiError(data.error, chosen);
     }
 
     const candidate = data.candidates?.[0];
     const content = candidate?.content;
-    const part = content?.parts?.[0];
+    const part = content?.parts?.find((p: any) => p.functionCall) ?? content?.parts?.[0];
 
     if (!part) {
         throw new Error("Nenhuma resposta gerada pelo Gemini.");
