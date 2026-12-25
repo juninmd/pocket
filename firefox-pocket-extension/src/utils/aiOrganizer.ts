@@ -74,7 +74,7 @@ export const importBookmarks = async (): Promise<SavedItem[]> => {
 /**
  * Analyze all items at once to get a cohesive folder structure
  */
-const analyzeAllItems = async (items: SavedItem[], apiKey: string, model: string = 'gemini-1.5-flash'): Promise<{ items: SavedItem[], debugLog: any }> => {
+const analyzeAllItems = async (items: SavedItem[], apiKey: string, model?: string): Promise<{ items: SavedItem[], debugLog: any }> => {
     const simplifyForAI = items.map(item => ({
         id: item.id,
         title: item.title,
@@ -102,7 +102,7 @@ ${JSON.stringify(simplifyForAI, null, 0)}`;
     };
 
     try {
-        const response = await callGeminiWithTools(apiKey, prompt, model as any, {
+        const response = await callGeminiWithTools(apiKey, prompt, model, {
             tools: [organizeItemsTool],
             toolConfig: { function_calling_config: { mode: 'ANY' } }
         });
@@ -145,7 +145,7 @@ ${JSON.stringify(simplifyForAI, null, 0)}`;
 /**
  * Process items in batches for large collections
  */
-export const organizeWithAI = async (items: SavedItem[], apiKey: string, model: string = 'gemini-1.5-flash'): Promise<{ items: SavedItem[], debugLogs: any[] }> => {
+export const organizeWithAI = async (items: SavedItem[], apiKey: string, model?: string): Promise<{ items: SavedItem[], debugLogs: any[] }> => {
     if (items.length <= BATCH_SIZE) {
         const result = await analyzeAllItems(items, apiKey, model);
         return { items: result.items, debugLogs: [result.debugLog] };

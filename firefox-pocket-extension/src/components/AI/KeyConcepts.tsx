@@ -36,7 +36,7 @@ export const KeyConcepts: React.FC<KeyConceptsProps> = ({ apiKey, articleContent
 
             Texto: ${truncatedText}`;
 
-            const jsonText = await callGemini(apiKey, prompt, 'gemini-1.5-flash', { jsonMode: true });
+            const jsonText = await callGemini(apiKey, prompt, undefined, { jsonMode: true });
 
             let data = [];
             try {

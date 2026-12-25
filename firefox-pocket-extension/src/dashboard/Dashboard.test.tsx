@@ -748,11 +748,11 @@ describe('Dashboard', () => {
     });
 
     it('should load selectedModel from storage', async () => {
-        (browser.storage.local.get as jest.Mock).mockResolvedValue({ geminiApiKey: 'key', selectedModel: 'gemini-1.5-pro' });
+        (browser.storage.local.get as jest.Mock).mockResolvedValue({ geminiApiKey: 'key', selectedModel: 'gemini-3.5-flash-lite' });
         render(<Dashboard />);
         fireEvent.click(screen.getByText('Configurações'));
 
-        await waitFor(() => expect(screen.getByDisplayValue('Gemini 1.5 Pro (Grátis + Avançado)')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByDisplayValue('Gemini 3.5 Flash-Lite (Grátis + Rápido)')).toBeInTheDocument());
     });
 
     it('should change selectedModel', async () => {
@@ -761,9 +761,9 @@ describe('Dashboard', () => {
 
         // Find select by text label "Modelo de IA" or just verify existence of select
         const select = screen.getByRole('combobox'); // Assuming only one select
-        fireEvent.change(select, { target: { value: 'gemini-2.5-pro' } });
+        fireEvent.change(select, { target: { value: 'gemini-3.1-pro-preview' } });
 
-        await waitFor(() => expect(browser.storage.local.set).toHaveBeenCalledWith({ selectedModel: 'gemini-2.5-pro' }));
+        await waitFor(() => expect(browser.storage.local.set).toHaveBeenCalledWith({ selectedModel: 'gemini-3.1-pro-preview' }));
     });
 
     it('should search within collection folder', async () => {
