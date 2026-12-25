@@ -577,10 +577,10 @@ body.has-sidebar .reader-container {
 .settings-menu {
     position: absolute;
     top: 40px;
-    right: 0;
+    left: 0;
     width: 280px;
-    background: var(--bg-card);
-    backdrop-filter: blur(20px);
+    /* The dark card color is translucent: a solid layer below keeps the article from showing through. */
+    background: linear-gradient(var(--bg-card), var(--bg-card)), #14171d;
     border: var(--glass-border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-lg);
