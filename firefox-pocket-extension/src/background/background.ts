@@ -2,7 +2,8 @@ import browser from 'webextension-polyfill';
 import { SavedItem, ItemStatus, ItemType, Message } from '../utils/types';
 import { getSavedItems, saveItem, updateItem, deleteItem, generateId, getItem } from '../utils/storage';
 import { saveItems } from '../utils/saveItems';
-import { mergeOrganization } from '../utils/mergeOrganization';
+import { applyFolders } from '../utils/mergeOrganization';
+import { getListItems } from '../utils/listItems';
 import { organizeWithAI, importBookmarks, exportToFirefox, organizeAndExportToFirefox } from '../utils/aiOrganizer';
 
 const faviconUrl = (url: string): string | undefined => {
@@ -100,7 +101,7 @@ export const handleMessage = async (msg: any, sender: browser.Runtime.MessageSen
       return { success: true, item: newItem };
     }
     case 'getLinks': {
-      const items = await getSavedItems();
+      const items = await getListItems();
       return { items };
     }
     case 'getLink': {
@@ -162,7 +163,7 @@ export const handleMessage = async (msg: any, sender: browser.Runtime.MessageSen
       const { apiKey, model } = message.payload;
       const items = await getSavedItems();
       const { items: organizedItems } = await organizeWithAI(items, apiKey, model);
-      await browser.storage.local.set({ savedItems: organizedItems });
+      await applyFolders(organizedItems);
       browser.runtime.sendMessage({ action: 'itemsUpdated' }).catch(() => { });
       return { success: true };
     }
@@ -174,8 +175,7 @@ export const handleMessage = async (msg: any, sender: browser.Runtime.MessageSen
     }
     case 'applyOrganization': {
       const { items } = message.payload;
-      const current = await getSavedItems();
-      await browser.storage.local.set({ savedItems: mergeOrganization(current, items) });
+      await applyFolders(items);
       browser.runtime.sendMessage({ action: 'itemsUpdated' }).catch(() => { });
       return { success: true };
     }

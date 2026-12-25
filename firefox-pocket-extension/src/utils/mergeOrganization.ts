@@ -1,3 +1,6 @@
+import browser from 'webextension-polyfill';
+import { getSavedItems } from './storage';
+import { withStorageLock } from './storageLock';
 import { SavedItem } from './types';
 
 /**
@@ -13,3 +16,7 @@ export const mergeOrganization = (current: SavedItem[], organized: SavedItem[]):
     return { ...item, aiFolder: suggestion.aiFolder, aiTags: suggestion.aiTags };
   });
 };
+
+/** Applies the preview to the list as it is now and stores the result, in the write queue. */
+export const applyFolders = (organized: SavedItem[]): Promise<void> => withStorageLock(async () =>
+  browser.storage.local.set({ savedItems: mergeOrganization(await getSavedItems(), organized) }));

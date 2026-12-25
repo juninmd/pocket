@@ -14,6 +14,7 @@ Run inside `firefox-pocket-extension/`:
 - Install: `pnpm install --frozen-lockfile`
 - Build: `pnpm run build` (dev), `pnpm run build:prod`, watch: `pnpm run watch`
 - Test: `pnpm test` (Jest). CI runs `pnpm exec jest --ci`
+- Bundle check: `pnpm run smoke:dist` renders every built page in jsdom. `build:prod` runs it at the end, because unit tests never load the minified bundle
 - Load in Firefox: `pnpm run start:firefox`, or load `dist/manifest.json` in `about:debugging`
 - Package: `pnpm run package` (web-ext build from `dist/`)
 - Lint: no lint script is configured

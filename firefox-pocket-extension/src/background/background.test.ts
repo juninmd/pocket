@@ -3,9 +3,11 @@ import { handleMessage, handleContextMenu, captureSnapshot, resizeImage } from '
 import { SavedItem, ItemStatus, ItemType } from '../utils/types';
 import * as storage from '../utils/storage';
 import * as aiOrganizer from '../utils/aiOrganizer';
+import * as listItems from '../utils/listItems';
 
 jest.mock('../utils/storage');
 jest.mock('../utils/saveItems');
+jest.mock('../utils/listItems');
 jest.mock('../utils/aiOrganizer', () => ({
     importBookmarks: jest.fn(),
     organizeWithAI: jest.fn(),
@@ -217,9 +219,10 @@ describe('background script', () => {
         });
 
         it('getLinks should return items', async () => {
-            (storage.getSavedItems as jest.Mock).mockResolvedValue([mockItem]);
+            const listed = { ...mockItem, hasContent: true };
+            (listItems.getListItems as jest.Mock).mockResolvedValue([listed]);
             const result = await handleMessage({ action: 'getLinks' }, {} as any);
-            expect(result.items).toEqual([mockItem]);
+            expect(result.items).toEqual([listed]);
         });
 
         it('getLink should return item', async () => {

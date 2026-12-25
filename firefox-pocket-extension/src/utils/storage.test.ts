@@ -133,7 +133,7 @@ describe('storage utils', () => {
       expect(browser.storage.local.set).toHaveBeenCalledWith({ [`content_${mockItem.id}`]: content });
 
       // Verify metadata list saved
-      expect(browser.storage.local.set).toHaveBeenCalledWith({ savedItems: [expectedMetadata] });
+      expect(browser.storage.local.set).toHaveBeenCalledWith({ savedItems: [{ ...expectedMetadata, hasContent: true }] });
     });
 
     it('should update an existing item and migrate content if needed', async () => {
@@ -147,7 +147,7 @@ describe('storage utils', () => {
       const expectedMetadata = { ...metadata, content: undefined };
 
       expect(browser.storage.local.set).toHaveBeenCalledWith({ [`content_${mockItem.id}`]: content });
-      expect(browser.storage.local.set).toHaveBeenCalledWith({ savedItems: [expectedMetadata] });
+      expect(browser.storage.local.set).toHaveBeenCalledWith({ savedItems: [{ ...expectedMetadata, hasContent: true }] });
     });
   });
 
@@ -194,7 +194,7 @@ describe('storage utils', () => {
       const expectedMetadata = { ...metadataItem };
       delete expectedMetadata.content;
 
-      expect(browser.storage.local.set).toHaveBeenCalledWith({ savedItems: [expectedMetadata] });
+      expect(browser.storage.local.set).toHaveBeenCalledWith({ savedItems: [{ ...expectedMetadata, hasContent: true }] });
     });
 
     it('should migrate legacy content during update if not updating content', async () => {

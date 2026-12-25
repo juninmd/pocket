@@ -79,6 +79,7 @@ Para rodar em um perfil de desenvolvimento: `pnpm run start:firefox`.
 | Comando | O que faz |
 |---|---|
 | `pnpm run build` / `build:prod` | Compila para `dist/` |
+| `pnpm run smoke:dist` | Abre as três páginas de `dist/` em jsdom e falha se alguma ficar em branco (já roda no fim de `build:prod`) |
 | `pnpm run watch` | Recompila ao salvar |
 | `pnpm test` | Jest com cobertura |
 | `pnpm exec tsc -p tsconfig.build.json --noEmit` | Checagem de tipos do código de produção |
