@@ -1,6 +1,7 @@
 import browser from 'webextension-polyfill';
 import { SavedItem, ItemStatus, ItemType } from './types';
 import { mergeResavedItem } from './resave';
+import { withStorageLock } from './storageLock';
 
 /**
  * Retrieves all saved items metadata from local storage.
@@ -48,7 +49,7 @@ export const getItem = async (id: string): Promise<SavedItem | null> => {
  * @param {SavedItem} item - The item to save.
  * @returns {Promise<void>}
  */
-export const saveItem = async (item: SavedItem): Promise<void> => {
+export const saveItem = (item: SavedItem): Promise<void> => withStorageLock(async () => {
   const items = await getSavedItems();
 
   // Extract content
@@ -73,7 +74,7 @@ export const saveItem = async (item: SavedItem): Promise<void> => {
     items.unshift({ ...metadata, content: undefined } as SavedItem);
   }
   await browser.storage.local.set({ savedItems: items });
-};
+});
 
 /**
  * Updates specific fields of a saved item.
@@ -83,7 +84,7 @@ export const saveItem = async (item: SavedItem): Promise<void> => {
  * @param {Partial<SavedItem>} updates - The fields to update.
  * @returns {Promise<SavedItem | null>} A promise that resolves to the updated item or null if not found.
  */
-export const updateItem = async (id: string, updates: Partial<SavedItem>): Promise<SavedItem | null> => {
+export const updateItem = (id: string, updates: Partial<SavedItem>): Promise<SavedItem | null> => withStorageLock(async () => {
   const items = await getSavedItems();
   const index = items.findIndex(i => i.id === id);
   if (index >= 0) {
@@ -112,7 +113,7 @@ export const updateItem = async (id: string, updates: Partial<SavedItem>): Promi
     return getItem(id);
   }
   return null;
-};
+});
 
 /**
  * Deletes an item by its ID, removing both metadata and separate content storage.
@@ -120,12 +121,12 @@ export const updateItem = async (id: string, updates: Partial<SavedItem>): Promi
  * @param {string} id - The unique identifier of the item to delete.
  * @returns {Promise<void>}
  */
-export const deleteItem = async (id: string): Promise<void> => {
+export const deleteItem = (id: string): Promise<void> => withStorageLock(async () => {
   const items = await getSavedItems();
   const newItems = items.filter(i => i.id !== id);
   await browser.storage.local.set({ savedItems: newItems });
   await browser.storage.local.remove(`content_${id}`);
-};
+});
 
 /**
  * Generates a unique identifier using crypto.randomUUID or a fallback.

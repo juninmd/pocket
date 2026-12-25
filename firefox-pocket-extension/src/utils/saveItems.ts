@@ -2,13 +2,14 @@ import browser from 'webextension-polyfill';
 import { SavedItem } from './types';
 import { getSavedItems } from './storage';
 import { mergeResavedItem } from './resave';
+import { withStorageLock } from './storageLock';
 
 /**
  * Bulk version of saveItem: same rules (a known URL keeps its stored id, content goes to
  * content_<id>, new items go on top), but one read and one write for the whole batch.
  * Calling saveItem per bookmark rewrote the full list each time: O(n²) storage traffic on import.
  */
-export const saveItems = async (incoming: SavedItem[]): Promise<void> => {
+export const saveItems = (incoming: SavedItem[]): Promise<void> => withStorageLock(async () => {
   if (incoming.length === 0) return;
   const items = await getSavedItems();
   const byUrl = new Map(items.map(i => [i.url, i]));
@@ -30,4 +31,4 @@ export const saveItems = async (incoming: SavedItem[]): Promise<void> => {
   }
 
   await browser.storage.local.set({ ...contents, savedItems: [...added, ...items] });
-};
+});

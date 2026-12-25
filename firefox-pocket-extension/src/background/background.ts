@@ -3,6 +3,7 @@ import { SavedItem, ItemStatus, ItemType, Message } from '../utils/types';
 import { getSavedItems, saveItem, updateItem, deleteItem, generateId, getItem } from '../utils/storage';
 import { saveItems } from '../utils/saveItems';
 import { mergeOrganization } from '../utils/mergeOrganization';
+import { withStorageLock } from '../utils/storageLock';
 import { organizeWithAI, importBookmarks, exportToFirefox, organizeAndExportToFirefox } from '../utils/aiOrganizer';
 
 const faviconUrl = (url: string): string | undefined => {
@@ -12,6 +13,10 @@ const faviconUrl = (url: string): string | undefined => {
     return undefined;
   }
 };
+
+/** Copies the folders and tags the AI suggested onto the list as it is now, not as it was before the AI answered. */
+const applyFolders = (organized: SavedItem[]) => withStorageLock(async () =>
+  browser.storage.local.set({ savedItems: mergeOrganization(await getSavedItems(), organized) }));
 
 /**
  * Resizes an image data URL to a maximum width of 320px.
@@ -162,7 +167,7 @@ export const handleMessage = async (msg: any, sender: browser.Runtime.MessageSen
       const { apiKey, model } = message.payload;
       const items = await getSavedItems();
       const { items: organizedItems } = await organizeWithAI(items, apiKey, model);
-      await browser.storage.local.set({ savedItems: organizedItems });
+      await applyFolders(organizedItems);
       browser.runtime.sendMessage({ action: 'itemsUpdated' }).catch(() => { });
       return { success: true };
     }
@@ -174,8 +179,7 @@ export const handleMessage = async (msg: any, sender: browser.Runtime.MessageSen
     }
     case 'applyOrganization': {
       const { items } = message.payload;
-      const current = await getSavedItems();
-      await browser.storage.local.set({ savedItems: mergeOrganization(current, items) });
+      await applyFolders(items);
       browser.runtime.sendMessage({ action: 'itemsUpdated' }).catch(() => { });
       return { success: true };
     }
