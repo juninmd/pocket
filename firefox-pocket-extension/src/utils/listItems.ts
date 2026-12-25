@@ -1,6 +1,7 @@
 import browser from 'webextension-polyfill';
 import { SavedItem } from './types';
 import { getSavedItems } from './storage';
+import { withStorageLock } from './storageLock';
 
 /**
  * Items for the dashboard: metadata plus hasContent, which tells the card to open the reader.
@@ -20,6 +21,7 @@ export const getListItems = async (): Promise<SavedItem[]> => {
     list.map(item => (flags.has(item.id) ? { ...item, hasContent: flags.get(item.id) } : item));
 
   // Read again before writing: something may have been saved while the contents were loading.
-  await browser.storage.local.set({ savedItems: withFlags(await getSavedItems()) });
+  await withStorageLock(async () =>
+    browser.storage.local.set({ savedItems: withFlags(await getSavedItems()) }));
   return withFlags(items);
 };

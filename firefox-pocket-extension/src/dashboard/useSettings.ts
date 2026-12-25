@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import browser from 'webextension-polyfill';
+import { DEFAULT_MODEL, resolveModel } from '../utils/geminiModels';
 
 export const useSettings = () => {
     const [apiKey, setApiKey] = useState('');
-    const [model, setModel] = useState('gemini-1.5-flash');
+    const [model, setModel] = useState(DEFAULT_MODEL);
     const [saved, setSaved] = useState(false);
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
     useEffect(() => {
         browser.storage.local.get(['geminiApiKey', 'selectedModel']).then((data: any) => {
             if (data?.geminiApiKey) setApiKey(data.geminiApiKey);
-            if (data?.selectedModel) setModel(data.selectedModel);
+            setModel(resolveModel(data?.selectedModel));
         });
         return () => clearTimeout(timer.current);
     }, []);

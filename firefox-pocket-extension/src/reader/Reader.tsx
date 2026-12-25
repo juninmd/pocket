@@ -166,7 +166,7 @@ const Reader = () => {
 
       const prompt = `Resuma o seguinte artigo em 3 pontos principais (bullet points) e um breve parágrafo de conclusão. Responda em Português do Brasil.\n\nArtigo:\n${truncatedText}`;
 
-      const aiText = await callGemini(apiKey, prompt, 'gemini-1.5-flash');
+      const aiText = await callGemini(apiKey, prompt);
 
       if (aiText) {
         setSummary(aiText);

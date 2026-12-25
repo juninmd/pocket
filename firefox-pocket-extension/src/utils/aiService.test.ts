@@ -26,7 +26,7 @@ describe('aiService', () => {
             const result = await callGemini(mockApiKey, 'Prompt');
             expect(result).toBe('Response');
             expect(global.fetch).toHaveBeenCalledWith(
-                expect.stringContaining('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent'),
+                expect.stringContaining('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent'),
                 expect.objectContaining({
                     method: 'POST',
                     body: expect.stringContaining('"text":"Prompt"')
@@ -51,9 +51,9 @@ describe('aiService', () => {
                 json: jest.fn().mockResolvedValue(mockResponse)
             });
 
-            await callGemini(mockApiKey, 'Prompt', 'gemini-1.5-pro', { temperature: 0.5, maxOutputTokens: 100, jsonMode: true });
+            await callGemini(mockApiKey, 'Prompt', 'gemini-3.1-pro-preview', { temperature: 0.5, maxOutputTokens: 100, jsonMode: true });
             expect(global.fetch).toHaveBeenCalledWith(
-                expect.stringContaining('gemini-1.5-pro'),
+                expect.stringContaining('gemini-3.1-pro-preview'),
                 expect.objectContaining({
                     body: expect.stringContaining('"temperature":0.5')
                 })
@@ -111,7 +111,7 @@ describe('aiService', () => {
              (global.fetch as jest.Mock).mockResolvedValue({
                 json: jest.fn().mockResolvedValue(mockResponse)
             });
-            await callGeminiChat(mockApiKey, [], 'gemini-1.5-flash', { temperature: 0.7 });
+            await callGeminiChat(mockApiKey, [], 'gemini-3.5-flash-lite', { temperature: 0.7 });
              expect(global.fetch).toHaveBeenCalledWith(
                 expect.anything(),
                 expect.objectContaining({
@@ -124,7 +124,7 @@ describe('aiService', () => {
              (global.fetch as jest.Mock).mockResolvedValue({
                 json: jest.fn().mockResolvedValue(mockResponse)
             });
-            await callGeminiChat(mockApiKey, [], 'gemini-1.5-flash', { temperature: 0.7, maxOutputTokens: 100, jsonMode: true });
+            await callGeminiChat(mockApiKey, [], 'gemini-3.5-flash-lite', { temperature: 0.7, maxOutputTokens: 100, jsonMode: true });
              expect(global.fetch).toHaveBeenCalledWith(
                 expect.anything(),
                 expect.objectContaining({
@@ -188,7 +188,7 @@ describe('aiService', () => {
             });
 
             const tools = [{ function_declarations: [] }];
-            const result = await callGeminiWithTools(mockApiKey, 'Prompt', 'gemini-1.5-flash', { tools });
+            const result = await callGeminiWithTools(mockApiKey, 'Prompt', 'gemini-3.5-flash-lite', { tools });
             expect(result.functionCall).toBeDefined();
             expect(global.fetch).toHaveBeenCalledWith(
                 expect.anything(),
@@ -202,7 +202,7 @@ describe('aiService', () => {
              (global.fetch as jest.Mock).mockResolvedValue({
                 json: jest.fn().mockResolvedValue(toolResponse)
             });
-            await callGeminiWithTools(mockApiKey, 'Prompt', 'gemini-1.5-flash', { temperature: 0.9, maxOutputTokens: 50, jsonMode: true });
+            await callGeminiWithTools(mockApiKey, 'Prompt', 'gemini-3.5-flash-lite', { temperature: 0.9, maxOutputTokens: 50, jsonMode: true });
              expect(global.fetch).toHaveBeenCalledWith(
                 expect.anything(),
                 expect.objectContaining({
@@ -254,7 +254,7 @@ describe('aiService', () => {
                 json: jest.fn().mockResolvedValue(toolResponse)
             });
             const toolConfig = { function_calling_config: { mode: 'AUTO' } };
-            await callGeminiWithTools(mockApiKey, 'Prompt', 'gemini-1.5-flash', { toolConfig: toolConfig as any });
+            await callGeminiWithTools(mockApiKey, 'Prompt', 'gemini-3.5-flash-lite', { toolConfig: toolConfig as any });
              expect(global.fetch).toHaveBeenCalledWith(
                 expect.anything(),
                 expect.objectContaining({
@@ -267,7 +267,7 @@ describe('aiService', () => {
              (global.fetch as jest.Mock).mockResolvedValue({
                 json: jest.fn().mockResolvedValue(toolResponse)
             });
-            await callGeminiWithTools(mockApiKey, 'Prompt', 'gemini-1.5-flash', { temperature: 0.9 });
+            await callGeminiWithTools(mockApiKey, 'Prompt', 'gemini-3.5-flash-lite', { temperature: 0.9 });
              expect(global.fetch).toHaveBeenCalledWith(
                 expect.anything(),
                 expect.objectContaining({

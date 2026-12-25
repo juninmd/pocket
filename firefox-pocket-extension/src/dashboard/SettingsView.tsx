@@ -2,15 +2,9 @@ import React from 'react';
 import { Button, Card, Select, TextField, useToast } from '@juninmd/sonido';
 import { useSettings } from './useSettings';
 import { DataManagement } from './DataManagement';
+import { modelOptions } from '../utils/geminiModels';
 
 type DataProps = Omit<React.ComponentProps<typeof DataManagement>, 'apiKey' | 'model'>;
-
-const MODELS = [
-    ['gemini-1.5-flash', 'Gemini 1.5 Flash (Grátis + Rápido)'],
-    ['gemini-1.5-pro', 'Gemini 1.5 Pro (Grátis + Avançado)'],
-    ['gemini-2.5-flash', 'Gemini 2.5 Flash (Pago + Rápido)'],
-    ['gemini-2.5-pro', 'Gemini 2.5 Pro (Pago + Avançado)'],
-];
 
 type Settings = ReturnType<typeof useSettings>;
 
@@ -53,10 +47,10 @@ export const SettingsView = ({ settings, ...props }: DataProps & { settings: Set
                             label="Modelo de IA"
                             value={model}
                             onChange={changeModel}
-                            options={MODELS.map(([value, label]) => ({ value, label }))}
+                            options={modelOptions(model)}
                         />
                     </div>
-                    <p className="hint small">ℹ️ Modelos 2.5 exigem plano pago. Use 1.5 Flash/Pro se estiver no tier gratuito.</p>
+                    <p className="hint small">ℹ️ Os modelos Flash funcionam no plano gratuito do Gemini. O Pro exige plano pago.</p>
                 </section>
                 <section className="panel-section">
                     <DataManagement {...props} apiKey={apiKey} model={model} />
