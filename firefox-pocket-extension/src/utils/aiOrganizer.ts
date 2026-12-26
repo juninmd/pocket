@@ -2,6 +2,7 @@ import { applyFolders } from './mergeOrganization';
 import browser from 'webextension-polyfill';
 import { SavedItem, ItemStatus, ItemType } from './types';
 import { generateId } from './storage';
+import { parseWebUrl } from './webUrl';
 import { callGeminiWithTools, Tool } from './aiService';
 
 // Maximum items to batch for AI analysis
@@ -43,13 +44,21 @@ const organizeItemsTool: Tool = {
     }]
 };
 
-export const importBookmarks = async (): Promise<SavedItem[]> => {
+/**
+ * Reads the Firefox bookmarks as items to save.
+ *
+ * @returns The web pages found, and how many other entries (separators, bookmarklets...) were left out.
+ */
+export const importBookmarks = async (): Promise<{ items: SavedItem[]; skipped: number }> => {
     const bookmarks = await browser.bookmarks.getTree();
     const savedItems: SavedItem[] = [];
+    let skipped = 0;
 
     const traverse = (nodes: browser.Bookmarks.BookmarkTreeNode[], folderPath: string) => {
         for (const node of nodes) {
-            if (node.url) {
+            if (node.url && !parseWebUrl(node.url)) {
+                skipped++;
+            } else if (node.url) {
                 savedItems.push({
                     id: generateId(),
                     url: node.url,
@@ -69,7 +78,7 @@ export const importBookmarks = async (): Promise<SavedItem[]> => {
     };
 
     traverse(bookmarks, '');
-    return savedItems;
+    return { items: savedItems, skipped };
 };
 
 /**

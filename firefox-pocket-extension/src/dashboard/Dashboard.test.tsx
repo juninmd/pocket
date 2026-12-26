@@ -401,6 +401,18 @@ describe('Dashboard', () => {
         fireEvent.click(screen.getByText('OK'));
     });
 
+    it.each([
+        [1, '✅ 5 favoritos importados com sucesso! 1 entrada ignorada por não ser página da web.'],
+        [3, '✅ 5 favoritos importados com sucesso! 3 entradas ignoradas por não serem páginas da web.'],
+    ])('tells how many bookmarks were left out (%i)', async (skipped, message) => {
+        (browser.runtime.sendMessage as jest.Mock).mockImplementation((msg: any) =>
+            Promise.resolve(msg.action === 'importBookmarks' ? { success: true, count: 5, skipped } : { items: [] }));
+        render(<Dashboard />);
+        fireEvent.click(screen.getByText('Configurações'));
+        fireEvent.click(screen.getByText('📥 Importar Favoritos do Firefox'));
+        expect(await screen.findByText(message)).toBeInTheDocument();
+    });
+
     it('should handle API key save timeout', async () => {
         jest.useFakeTimers();
         render(<Dashboard />);

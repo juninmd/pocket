@@ -275,14 +275,15 @@ describe('background script', () => {
         });
 
         it('importBookmarks should import', async () => {
-            (aiOrganizer.importBookmarks as jest.Mock).mockResolvedValue([mockItem]);
+            (aiOrganizer.importBookmarks as jest.Mock).mockResolvedValue({ items: [mockItem], skipped: 2 });
             const result = await handleMessage({ action: 'importBookmarks' }, {} as any);
             expect(result.success).toBe(true);
             expect(result.count).toBe(1);
+            expect(result.skipped).toBe(2);
         });
 
         it('importBookmarks should handle sendMessage error', async () => {
-            (aiOrganizer.importBookmarks as jest.Mock).mockResolvedValue([mockItem]);
+            (aiOrganizer.importBookmarks as jest.Mock).mockResolvedValue({ items: [mockItem], skipped: 2 });
             (browser.runtime.sendMessage as jest.Mock).mockRejectedValue(new Error('Fail'));
             const result = await handleMessage({ action: 'importBookmarks' }, {} as any);
             expect(result.success).toBe(true);
