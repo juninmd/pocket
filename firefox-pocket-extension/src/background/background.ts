@@ -6,14 +6,6 @@ import { applyFolders } from '../utils/mergeOrganization';
 import { getListItems } from '../utils/listItems';
 import { organizeWithAI, importBookmarks, exportToFirefox, organizeAndExportToFirefox } from '../utils/aiOrganizer';
 
-const faviconUrl = (url: string): string | undefined => {
-  try {
-    return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=32`;
-  } catch {
-    return undefined;
-  }
-};
-
 /**
  * Resizes an image data URL to a maximum width of 320px.
  * Used for creating thumbnails of saved pages.
@@ -80,7 +72,7 @@ export const handleMessage = async (msg: any, sender: browser.Runtime.MessageSen
         siteName: siteName ?? known?.siteName,
         author: author ?? known?.author,
         content: content,
-        favicon: favicon || known?.favicon || faviconUrl(url),
+        favicon: favicon || known?.favicon,
         status: known?.status ?? ItemStatus.Unread,
         isFavorite: known?.isFavorite ?? false,
         type: known?.type ?? ItemType.Article,
